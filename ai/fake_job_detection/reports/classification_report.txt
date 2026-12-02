@@ -1,0 +1,18 @@
+Linear SVM - Fake Job Detection
+========================================
+
+Accuracy: 0.9933
+
+              precision    recall  f1-score   support
+
+  Legitimate       0.99      1.00      1.00      3403
+  Fraudulent       0.97      0.89      0.93       173
+
+    accuracy                           0.99      3576
+   macro avg       0.98      0.94      0.96      3576
+weighted avg       0.99      0.99      0.99      3576
+
+
+Confusion Matrix:
+[[3398    5]
+ [  19  154]]
