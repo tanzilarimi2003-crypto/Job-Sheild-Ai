@@ -1,0 +1,51 @@
+CV ANALYSIS MODEL EVALUATION
+
+                    precision    recall  f1-score   support
+
+automation testing       0.00      0.00      0.00         1
+               aws       0.00      0.00      0.00         1
+             ci/cd       0.00      0.00      0.00         1
+               css       0.00      0.00      0.00         2
+     data analysis       0.00      0.00      0.00         1
+     deep learning       0.00      0.00      0.00         1
+            docker       0.00      0.00      0.00         2
+   ethical hacking       0.00      0.00      0.00         1
+             excel       0.00      0.00      0.00         1
+             figma       0.00      0.00      0.00         1
+               git       1.00      1.00      1.00         4
+              html       0.00      0.00      0.00         2
+              java       0.00      0.00      0.00         2
+        javascript       0.00      0.00      0.00         2
+        kubernetes       0.00      0.00      0.00         1
+             linux       0.00      0.00      0.00         2
+  machine learning       0.00      0.00      0.00         2
+    manual testing       0.00      0.00      0.00         1
+             mysql       0.00      0.00      0.00         1
+        networking       0.00      0.00      0.00         1
+           next.js       0.00      0.00      0.00         1
+             numpy       0.00      0.00      0.00         2
+            pandas       0.00      0.00      0.00         2
+           postman       0.00      0.00      0.00         1
+          power bi       0.00      0.00      0.00         1
+       prototyping       0.00      0.00      0.00         1
+            python       0.60      1.00      0.75         6
+           pytorch       0.00      0.00      0.00         1
+             react       0.00      0.00      0.00         2
+          rest api       0.00      0.00      0.00         2
+      scikit-learn       0.00      0.00      0.00         1
+          security       0.00      0.00      0.00         1
+          selenium       0.00      0.00      0.00         1
+       spring boot       0.00      0.00      0.00         1
+               sql       0.00      0.00      0.00         2
+          tailwind       0.00      0.00      0.00         1
+        tensorflow       0.00      0.00      0.00         2
+         ui design       0.00      0.00      0.00         1
+     user research       0.00      0.00      0.00         1
+         ux design       0.00      0.00      0.00         1
+       wireframing       0.00      0.00      0.00         1
+         wireshark       0.00      0.00      0.00         1
+
+         micro avg       0.71      0.16      0.26        63
+         macro avg       0.04      0.05      0.04        63
+      weighted avg       0.12      0.16      0.13        63
+       samples avg       0.75      0.16      0.26        63

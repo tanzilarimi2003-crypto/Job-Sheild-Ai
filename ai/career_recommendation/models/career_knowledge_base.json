@@ -1,0 +1,195 @@
+[
+    {
+        "career_path": "Frontend Developer",
+        "required_skills": [
+            "html",
+            "css",
+            "javascript",
+            "react",
+            "next.js",
+            "tailwind",
+            "git"
+        ],
+        "description": "Builds user interfaces and frontend applications",
+        "recommended_tools": [
+            "VS Code",
+            "React",
+            "Next.js",
+            "Git"
+        ]
+    },
+    {
+        "career_path": "Backend Developer",
+        "required_skills": [
+            "python",
+            "java",
+            "node.js",
+            "express",
+            "sql",
+            "postgresql",
+            "rest api",
+            "git"
+        ],
+        "description": "Develops server-side applications and APIs",
+        "recommended_tools": [
+            "Node.js",
+            "Express",
+            "Django",
+            "PostgreSQL",
+            "Postman"
+        ]
+    },
+    {
+        "career_path": "Full Stack Developer",
+        "required_skills": [
+            "html",
+            "css",
+            "javascript",
+            "react",
+            "node.js",
+            "express",
+            "sql",
+            "git",
+            "rest api"
+        ],
+        "description": "Develops both frontend and backend applications",
+        "recommended_tools": [
+            "React",
+            "Node.js",
+            "Express",
+            "PostgreSQL"
+        ]
+    },
+    {
+        "career_path": "Data Analyst",
+        "required_skills": [
+            "python",
+            "sql",
+            "excel",
+            "pandas",
+            "numpy",
+            "power bi",
+            "data analysis"
+        ],
+        "description": "Analyzes data and generates business insights",
+        "recommended_tools": [
+            "Python",
+            "Pandas",
+            "Power BI",
+            "Excel",
+            "SQL"
+        ]
+    },
+    {
+        "career_path": "Data Scientist",
+        "required_skills": [
+            "python",
+            "sql",
+            "pandas",
+            "numpy",
+            "statistics",
+            "machine learning",
+            "scikit-learn"
+        ],
+        "description": "Uses statistics and machine learning to solve data problems",
+        "recommended_tools": [
+            "Python",
+            "Jupyter",
+            "Pandas",
+            "Scikit-learn"
+        ]
+    },
+    {
+        "career_path": "Machine Learning Engineer",
+        "required_skills": [
+            "python",
+            "machine learning",
+            "deep learning",
+            "numpy",
+            "pandas",
+            "scikit-learn",
+            "tensorflow",
+            "pytorch"
+        ],
+        "description": "Builds and deploys machine learning systems",
+        "recommended_tools": [
+            "Python",
+            "Scikit-learn",
+            "TensorFlow",
+            "PyTorch"
+        ]
+    },
+    {
+        "career_path": "DevOps Engineer",
+        "required_skills": [
+            "linux",
+            "git",
+            "docker",
+            "kubernetes",
+            "aws",
+            "ci/cd",
+            "python"
+        ],
+        "description": "Automates software deployment and infrastructure",
+        "recommended_tools": [
+            "Linux",
+            "Docker",
+            "Kubernetes",
+            "AWS",
+            "GitHub Actions"
+        ]
+    },
+    {
+        "career_path": "Cybersecurity Analyst",
+        "required_skills": [
+            "networking",
+            "linux",
+            "python",
+            "security",
+            "ethical hacking",
+            "siem"
+        ],
+        "description": "Monitors systems and protects them from security threats",
+        "recommended_tools": [
+            "Linux",
+            "Wireshark",
+            "Nmap",
+            "SIEM"
+        ]
+    },
+    {
+        "career_path": "QA/SQA Engineer",
+        "required_skills": [
+            "testing",
+            "manual testing",
+            "automation testing",
+            "python",
+            "java",
+            "selenium",
+            "api testing"
+        ],
+        "description": "Tests software to identify bugs and ensure quality",
+        "recommended_tools": [
+            "Selenium",
+            "Postman",
+            "Jira",
+            "Pytest"
+        ]
+    },
+    {
+        "career_path": "UI/UX Designer",
+        "required_skills": [
+            "figma",
+            "wireframing",
+            "prototyping",
+            "user research",
+            "ui design",
+            "ux design"
+        ],
+        "description": "Designs user-friendly digital experiences",
+        "recommended_tools": [
+            "Figma",
+            "Adobe XD"
+        ]
+    }
+]

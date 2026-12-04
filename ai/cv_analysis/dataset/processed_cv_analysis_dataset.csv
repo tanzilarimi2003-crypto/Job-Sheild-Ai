@@ -1,0 +1,11 @@
+cv_text,expected_skills,education,experience_level
+"developed web applications using python, javascript, react, html, css and sql. worked with rest api and git.",python;javascript;react;html;css;sql;rest api;git,BSc in Computer Science,Entry Level
+"experienced in machine learning, python, pandas, numpy, scikit-learn and tensorflow. built predictive models and analyzed datasets.",python;machine learning;pandas;numpy;scikit-learn;tensorflow,BSc in Computer Science,Intermediate
+"worked with java, spring boot, mysql, rest api, docker and git. developed backend services and database applications.",java;spring boot;mysql;rest api;docker;git,BSc in Software Engineering,Intermediate
+"analyzed business data using excel, sql, python, power bi and pandas. created dashboards and reports.",excel;sql;python;power bi;pandas;data analysis,BBA in Business Analytics,Entry Level
+"built frontend applications using react, next.js, tailwind css, javascript, html and css. used git for version control.",react;next.js;tailwind;javascript;html;css;git,BSc in Computer Science,Entry Level
+"worked on deep learning projects using python, pytorch, tensorflow, numpy and machine learning techniques.",python;deep learning;pytorch;tensorflow;numpy;machine learning,MSc in Computer Science,Advanced
+"performed software testing using selenium, python, java, postman and manual testing techniques.",selenium;python;java;postman;manual testing;automation testing,BSc in Computer Science,Entry Level
+"managed cloud infrastructure using linux, aws, docker, kubernetes, git and ci/cd pipelines.",linux;aws;docker;kubernetes;git;ci/cd,BSc in Computer Science,Intermediate
+"designed user interfaces and prototypes using figma, wireframing, prototyping and user research.",figma;wireframing;prototyping;user research;ui design;ux design,BSc in Design,Entry Level
+"developed secure applications and performed network analysis using linux, python, networking, wireshark and ethical hacking.",linux;python;networking;wireshark;ethical hacking;security,BSc in Computer Science,Intermediate

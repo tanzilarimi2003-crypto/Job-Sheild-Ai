@@ -1,0 +1,11 @@
+cv_text,expected_skills,education,experience_level
+"Developed web applications using Python, JavaScript, React, HTML, CSS and SQL. Worked with REST API and Git.","python;javascript;react;html;css;sql;rest api;git","BSc in Computer Science","Entry Level"
+"Experienced in machine learning, Python, Pandas, NumPy, Scikit-learn and TensorFlow. Built predictive models and analyzed datasets.","python;machine learning;pandas;numpy;scikit-learn;tensorflow","BSc in Computer Science","Intermediate"
+"Worked with Java, Spring Boot, MySQL, REST API, Docker and Git. Developed backend services and database applications.","java;spring boot;mysql;rest api;docker;git","BSc in Software Engineering","Intermediate"
+"Analyzed business data using Excel, SQL, Python, Power BI and Pandas. Created dashboards and reports.","excel;sql;python;power bi;pandas;data analysis","BBA in Business Analytics","Entry Level"
+"Built frontend applications using React, Next.js, Tailwind CSS, JavaScript, HTML and CSS. Used Git for version control.","react;next.js;tailwind;javascript;html;css;git","BSc in Computer Science","Entry Level"
+"Worked on deep learning projects using Python, PyTorch, TensorFlow, NumPy and machine learning techniques.","python;deep learning;pytorch;tensorflow;numpy;machine learning","MSc in Computer Science","Advanced"
+"Performed software testing using Selenium, Python, Java, Postman and manual testing techniques.","selenium;python;java;postman;manual testing;automation testing","BSc in Computer Science","Entry Level"
+"Managed cloud infrastructure using Linux, AWS, Docker, Kubernetes, Git and CI/CD pipelines.","linux;aws;docker;kubernetes;git;ci/cd","BSc in Computer Science","Intermediate"
+"Designed user interfaces and prototypes using Figma, wireframing, prototyping and user research.","figma;wireframing;prototyping;user research;ui design;ux design","BSc in Design","Entry Level"
+"Developed secure applications and performed network analysis using Linux, Python, networking, Wireshark and ethical hacking.","linux;python;networking;wireshark;ethical hacking;security","BSc in Computer Science","Intermediate"

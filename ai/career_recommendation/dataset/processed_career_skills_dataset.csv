@@ -1,0 +1,11 @@
+career_path,required_skills,description,recommended_tools
+Frontend Developer,html;css;javascript;react;next.js;tailwind;git,Builds user interfaces and frontend applications,VS Code;React;Next.js;Git
+Backend Developer,python;java;node.js;express;sql;postgresql;rest api;git,Develops server-side applications and APIs,Node.js;Express;Django;PostgreSQL;Postman
+Full Stack Developer,html;css;javascript;react;node.js;express;sql;git;rest api,Develops both frontend and backend applications,React;Node.js;Express;PostgreSQL
+Data Analyst,python;sql;excel;pandas;numpy;power bi;data analysis,Analyzes data and generates business insights,Python;Pandas;Power BI;Excel;SQL
+Data Scientist,python;sql;pandas;numpy;statistics;machine learning;scikit-learn,Uses statistics and machine learning to solve data problems,Python;Jupyter;Pandas;Scikit-learn
+Machine Learning Engineer,python;machine learning;deep learning;numpy;pandas;scikit-learn;tensorflow;pytorch,Builds and deploys machine learning systems,Python;Scikit-learn;TensorFlow;PyTorch
+DevOps Engineer,linux;git;docker;kubernetes;aws;ci/cd;python,Automates software deployment and infrastructure,Linux;Docker;Kubernetes;AWS;GitHub Actions
+Cybersecurity Analyst,networking;linux;python;security;ethical hacking;siem,Monitors systems and protects them from security threats,Linux;Wireshark;Nmap;SIEM
+QA/SQA Engineer,testing;manual testing;automation testing;python;java;selenium;api testing,Tests software to identify bugs and ensure quality,Selenium;Postman;Jira;Pytest
+UI/UX Designer,figma;wireframing;prototyping;user research;ui design;ux design,Designs user-friendly digital experiences,Figma;Adobe XD

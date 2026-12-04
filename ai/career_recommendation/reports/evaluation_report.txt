@@ -1,0 +1,5 @@
+CAREER KNOWLEDGE BASE EVALUATION
+Total Careers: 10
+Valid Careers: 10
+Duplicate Careers: 0
+Validation Score: 100.00%
