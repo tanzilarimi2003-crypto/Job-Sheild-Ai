@@ -1,24 +1,52 @@
-
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import Sidebar from '../components/Sidebar';
 
 function Dashboard() {
-  const stats = [
+  const [stats, setStats] = useState({
+    totalCVs: 0,
+    jobsAnalyzed: 0,
+    cvMatches: 0
+  });
+
+  useEffect(() => {
+    const savedCVs =
+      JSON.parse(localStorage.getItem('myCVs')) || [];
+
+    const savedHistory =
+      JSON.parse(localStorage.getItem('analysisHistory')) || [];
+
+    const fakeJobCount = savedHistory.filter(
+      item => item.type === 'Fake Job Detection'
+    ).length;
+
+    const cvMatchCount = savedHistory.filter(
+      item => item.type === 'CV Matching'
+    ).length;
+
+    setStats({
+      totalCVs: savedCVs.length,
+      jobsAnalyzed: fakeJobCount,
+      cvMatches: cvMatchCount
+    });
+  }, []);
+
+  const statCards = [
     {
       title: 'CVs Created',
-      value: '04',
+      value: stats.totalCVs,
       icon: '📄',
       color: 'bg-blue-100 text-blue-700'
     },
     {
       title: 'Jobs Analyzed',
-      value: '12',
+      value: stats.jobsAnalyzed,
       icon: '🛡️',
       color: 'bg-green-100 text-green-700'
     },
     {
       title: 'CV Matches',
-      value: '08',
+      value: stats.cvMatches,
       icon: '🎯',
       color: 'bg-purple-100 text-purple-700'
     }
@@ -148,7 +176,7 @@ function Dashboard() {
         {/* Statistics */}
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5 mb-9">
 
-          {stats.map((item) => (
+          {statCards.map((item) => (
             <div
               key={item.title}
               className="bg-white rounded-2xl border border-gray-100 p-6 shadow-sm hover:shadow-md transition"
@@ -159,9 +187,9 @@ function Dashboard() {
                   <p className="text-sm text-gray-500 font-medium">
                     {item.title}
                   </p>
-                  <h3 className="text-3xl font-bold text-gray-800 mt-3">
+                  <h2 className="text-3xl font-bold text-gray-800 mt-3">
                     {item.value}
-                  </h3>
+                  </h2>
                 </div>
 
                 <div className={`w-14 h-14 rounded-xl flex items-center justify-center text-2xl ${item.color}`}>

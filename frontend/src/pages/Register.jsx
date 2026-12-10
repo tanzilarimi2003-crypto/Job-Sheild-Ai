@@ -1,8 +1,9 @@
-
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 
 function Register() {
+  const navigate = useNavigate();
+
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
@@ -13,7 +14,7 @@ function Register() {
   const [agree, setAgree] = useState(false);
   const [error, setError] = useState('');
 
-  function handleRegister(e) {
+  async function handleRegister(e) {
     e.preventDefault();
 
     if (
@@ -46,16 +47,76 @@ function Register() {
       return;
     }
 
-    setError('');
-    alert('Registration UI is ready. Backend connection will be added later.');
+    const normalizedEmail = email.trim().toLowerCase();
+
+    const users =
+      JSON.parse(localStorage.getItem('jobshieldUsers')) || [];
+
+    const existingUser = users.find(
+      (user) => user.email === normalizedEmail
+    );
+
+    if (existingUser) {
+      setError('An account with this email already exists.');
+      return;
+    }
+
+    try {
+      const salt = crypto.getRandomValues(new Uint8Array(16));
+
+      const encoder = new TextEncoder();
+      const passwordKey = await crypto.subtle.importKey(
+        'raw',
+        encoder.encode(password),
+        'PBKDF2',
+        false,
+        ['deriveBits']
+      );
+
+      const hashBuffer = await crypto.subtle.deriveBits(
+        {
+          name: 'PBKDF2',
+          salt: salt,
+          iterations: 310000,
+          hash: 'SHA-256',
+        },
+        passwordKey,
+        256
+      );
+
+      const passwordHash = Array.from(new Uint8Array(hashBuffer))
+        .map((byte) => byte.toString(16).padStart(2, '0'))
+        .join('');
+
+      const saltString = Array.from(salt)
+        .map((byte) => byte.toString(16).padStart(2, '0'))
+        .join('');
+
+      const newUser = {
+        fullName: fullName.trim(),
+        email: normalizedEmail,
+        passwordHash: passwordHash,
+        salt: saltString,
+        createdAt: new Date().toISOString(),
+      };
+
+      users.push(newUser);
+
+      localStorage.setItem('jobshieldUsers', JSON.stringify(users));
+
+      setError('');
+      alert('Registration successful! Please login.');
+
+      navigate('/login');
+    } catch (error) {
+      setError('Registration failed. Please try again.');
+    }
   }
 
   return (
     <div className="flex min-h-screen bg-[#F4F7FF]">
-
       {/* Left Side */}
       <div className="relative hidden w-1/2 overflow-hidden bg-gradient-to-br from-blue-700 via-blue-600 to-indigo-700 p-12 lg:flex lg:flex-col lg:justify-between">
-
         <Link to="/" className="flex items-center gap-3">
           <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-white text-2xl font-black text-blue-700">
             J
@@ -111,9 +172,7 @@ function Register() {
 
       {/* Right Side */}
       <div className="flex w-full items-center justify-center px-6 py-12 lg:w-1/2">
-
         <div className="w-full max-w-md">
-
           <Link to="/" className="mb-8 flex items-center gap-3 lg:hidden">
             <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-2xl font-black text-white">
               J
@@ -125,7 +184,6 @@ function Register() {
           </Link>
 
           <div className="rounded-3xl border border-slate-100 bg-white p-7 shadow-xl shadow-blue-900/5 sm:p-10">
-
             <div className="mb-7">
               <p className="text-sm font-bold uppercase tracking-widest text-blue-600">
                 Get Started
@@ -141,7 +199,6 @@ function Register() {
             </div>
 
             <form onSubmit={handleRegister}>
-
               <div className="mb-4">
                 <label className="mb-2 block text-sm font-semibold text-slate-700">
                   Full Name
@@ -247,7 +304,6 @@ function Register() {
               >
                 Create Account →
               </button>
-
             </form>
 
             <p className="mt-7 text-center text-sm text-slate-500">
@@ -259,7 +315,6 @@ function Register() {
                 Login
               </Link>
             </p>
-
           </div>
 
           <Link
@@ -268,7 +323,6 @@ function Register() {
           >
             ← Back to Home
           </Link>
-
         </div>
       </div>
     </div>

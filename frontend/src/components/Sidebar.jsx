@@ -1,4 +1,3 @@
-
 import { Link, useLocation } from 'react-router-dom';
 
 function Sidebar() {
@@ -14,6 +13,13 @@ function Sidebar() {
     { name: 'History', path: '/history', icon: '🕒' },
     { name: 'Profile', path: '/profile', icon: '👤' }
   ];
+
+  function handleLogout() {
+    localStorage.removeItem('loggedInUser');
+    sessionStorage.removeItem('loggedInUser');
+
+    window.location.href = '/login';
+  }
 
   return (
     <aside className="w-64 min-h-screen bg-white border-r border-gray-200 flex flex-col">
@@ -64,13 +70,14 @@ function Sidebar() {
           </p>
         </div>
 
-        <Link
-          to="/login"
-          className="flex items-center gap-3 px-4 py-3 text-sm font-medium text-red-500 hover:bg-red-50 rounded-xl"
+        <button
+          type="button"
+          onClick={handleLogout}
+          className="w-full flex items-center gap-3 px-4 py-3 text-sm font-medium text-red-500 hover:bg-red-50 rounded-xl"
         >
           <span>↪</span>
           Logout
-        </Link>
+        </button>
       </div>
 
     </aside>

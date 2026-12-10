@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import Sidebar from '../components/Sidebar';
 
@@ -37,18 +36,39 @@ function FakeJobDetector() {
         text.includes(word)
       );
 
-      const riskScore = Math.min(foundWords.length * 20 + 10, 95);
+      const score = Math.min(foundWords.length * 20 + 10, 95);
+      const status = score >= 50 ? 'High Risk' : 'Low Risk';
 
       setResult({
-        score: riskScore,
-        status: riskScore >= 50 ? 'High Risk' : 'Low Risk',
-        reasons: foundWords.length > 0
-          ? foundWords.map((word) => `Suspicious phrase detected: "${word}"`)
-          : [
-              'No predefined suspicious phrases were detected.',
-              'This does not guarantee that the job is legitimate.'
-            ]
+        score,
+        status,
+        reasons:
+          foundWords.length > 0
+            ? foundWords.map((word) => `Suspicious phrase detected: "${word}"`)
+            : [
+                'No predefined suspicious phrases were detected.',
+                'This does not guarantee that the job is legitimate.'
+              ]
       });
+
+      // Save analysis to History
+      const savedHistory =
+        JSON.parse(localStorage.getItem('analysisHistory')) || [];
+
+      const newHistory = {
+        id: Date.now(),
+        type: 'Fake Job Detection',
+        title: jobTitle || companyName || 'Job Analysis',
+        date: new Date().toLocaleString(),
+        result: `${status} - ${score}% Risk`
+      };
+
+      savedHistory.unshift(newHistory);
+
+      localStorage.setItem(
+        'analysisHistory',
+        JSON.stringify(savedHistory)
+      );
 
       setLoading(false);
     }, 1200);

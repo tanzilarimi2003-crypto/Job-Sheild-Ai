@@ -1,15 +1,16 @@
-
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 
 function Login() {
+  const navigate = useNavigate();
+
   const [showPassword, setShowPassword] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [remember, setRemember] = useState(false);
   const [error, setError] = useState('');
 
-  function handleLogin(e) {
+  async function handleLogin(e) {
     e.preventDefault();
 
     if (email.trim() === '' || password.trim() === '') {
@@ -22,16 +23,81 @@ function Login() {
       return;
     }
 
-    setError('');
-    alert('Login UI is ready. Backend connection will be added later.');
+    const normalizedEmail = email.trim().toLowerCase();
+
+    const users =
+      JSON.parse(localStorage.getItem('jobshieldUsers')) || [];
+
+    const existingUser = users.find(
+      (user) => user.email === normalizedEmail
+    );
+
+    if (!existingUser) {
+      setError('No account found with this email.');
+      return;
+    }
+
+    try {
+      const salt = new Uint8Array(
+        existingUser.salt.match(/.{2}/g).map((byte) => parseInt(byte, 16))
+      );
+
+      const encoder = new TextEncoder();
+
+      const passwordKey = await crypto.subtle.importKey(
+        'raw',
+        encoder.encode(password),
+        'PBKDF2',
+        false,
+        ['deriveBits']
+      );
+
+      const hashBuffer = await crypto.subtle.deriveBits(
+        {
+          name: 'PBKDF2',
+          salt: salt,
+          iterations: 310000,
+          hash: 'SHA-256',
+        },
+        passwordKey,
+        256
+      );
+
+      const enteredHash = Array.from(new Uint8Array(hashBuffer))
+        .map((byte) => byte.toString(16).padStart(2, '0'))
+        .join('');
+
+      if (enteredHash !== existingUser.passwordHash) {
+        setError('Incorrect password. Please try again.');
+        return;
+      }
+
+      const loggedInUser = {
+        fullName: existingUser.fullName,
+        email: existingUser.email,
+      };
+
+      if (remember) {
+        localStorage.setItem('loggedInUser', JSON.stringify(loggedInUser));
+        sessionStorage.removeItem('loggedInUser');
+      } else {
+        sessionStorage.setItem('loggedInUser', JSON.stringify(loggedInUser));
+        localStorage.removeItem('loggedInUser');
+      }
+
+      setError('');
+      alert('Login successful! Welcome to JobShield AI.');
+
+      navigate('/dashboard');
+    } catch (error) {
+      setError('Something went wrong. Please try again.');
+    }
   }
 
   return (
     <div className="flex min-h-screen bg-[#F4F7FF]">
-
       {/* Left Side */}
       <div className="relative hidden w-1/2 overflow-hidden bg-gradient-to-br from-blue-700 via-blue-600 to-indigo-700 p-12 lg:flex lg:flex-col lg:justify-between">
-
         <Link to="/" className="flex items-center gap-3">
           <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-white text-2xl font-black text-blue-700">
             J
@@ -87,9 +153,7 @@ function Login() {
 
       {/* Right Side */}
       <div className="flex w-full items-center justify-center px-6 py-12 lg:w-1/2">
-
         <div className="w-full max-w-md">
-
           <Link to="/" className="mb-10 flex items-center gap-3 lg:hidden">
             <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-2xl font-black text-white">
               J
@@ -100,7 +164,6 @@ function Login() {
           </Link>
 
           <div className="rounded-3xl border border-slate-100 bg-white p-7 shadow-xl shadow-blue-900/5 sm:p-10">
-
             <div className="mb-8">
               <p className="text-sm font-bold uppercase tracking-widest text-blue-600">
                 Welcome Back
@@ -116,7 +179,6 @@ function Login() {
             </div>
 
             <form onSubmit={handleLogin}>
-
               <div className="mb-5">
                 <label className="mb-2 block text-sm font-semibold text-slate-700">
                   Email Address
@@ -156,7 +218,6 @@ function Login() {
               </div>
 
               <div className="mb-7 flex flex-wrap items-center justify-between gap-3">
-
                 <label className="flex cursor-pointer items-center gap-2 text-sm text-slate-600">
                   <input
                     type="checkbox"
@@ -169,12 +230,13 @@ function Login() {
 
                 <button
                   type="button"
-                  onClick={() => alert('Forgot password feature will be added later.')}
+                  onClick={() =>
+                    alert('Forgot password feature will be added later.')
+                  }
                   className="text-sm font-semibold text-blue-600 hover:text-blue-700"
                 >
                   Forgot Password?
                 </button>
-
               </div>
 
               {error && (
@@ -189,7 +251,6 @@ function Login() {
               >
                 Login to Account →
               </button>
-
             </form>
 
             <div className="my-7 flex items-center gap-4">
@@ -206,7 +267,6 @@ function Login() {
             >
               Create New Account
             </Link>
-
           </div>
 
           <Link
@@ -215,7 +275,6 @@ function Login() {
           >
             ← Back to Home
           </Link>
-
         </div>
       </div>
     </div>
