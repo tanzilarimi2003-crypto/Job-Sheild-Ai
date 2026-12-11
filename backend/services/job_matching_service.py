@@ -1,4 +1,3 @@
-
 from pathlib import Path
 import re
 
@@ -36,8 +35,17 @@ SKILLS = [
 ]
 
 
-# Load existing trained model
-model = SentenceTransformer(str(MODEL_PATH))
+# Lazy load model only when needed
+_model = None
+
+
+def get_model():
+    global _model
+
+    if _model is None:
+        _model = SentenceTransformer(str(MODEL_PATH))
+
+    return _model
 
 
 def extract_skills(text):
@@ -90,6 +98,8 @@ def match_job(resume, job_description):
         skill_coverage = 0
 
     # Semantic similarity
+    model = get_model()
+
     resume_embedding = model.encode([resume])
     job_embedding = model.encode([job_description])
 

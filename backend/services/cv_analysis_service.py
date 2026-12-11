@@ -1,4 +1,3 @@
-
 import sys
 from pathlib import Path
 
@@ -8,17 +7,23 @@ BASE_DIR = Path(__file__).resolve().parents[2]
 # CV Analysis AI module directory
 CV_ANALYSIS_DIR = BASE_DIR / "ai" / "cv_analysis"
 
-# Allow Python to import files from the AI module
-sys.path.insert(0, str(CV_ANALYSIS_DIR))
 
-from cv_reader import read_cv
-from predict import analyze_cv
+def load_cv_modules():
+
+    if str(CV_ANALYSIS_DIR) not in sys.path:
+        sys.path.insert(0, str(CV_ANALYSIS_DIR))
+
+    from cv_reader import read_cv
+    from predict import analyze_cv
+
+    return read_cv, analyze_cv
 
 
 def analyze_cv_file(file_path):
     """
     Read an uploaded CV and analyze its contents.
     """
+    read_cv, analyze_cv = load_cv_modules()
 
     path = Path(file_path)
 
