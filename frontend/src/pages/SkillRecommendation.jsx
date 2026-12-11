@@ -1,140 +1,35 @@
 
 import { useState } from 'react';
 import Sidebar from '../components/Sidebar';
-
-const skillData = {
-  'Frontend Developer': {
-    skills: [
-      'HTML',
-      'CSS',
-      'JavaScript',
-      'React',
-      'Tailwind CSS',
-      'Git & GitHub',
-      'Responsive Design'
-    ],
-    roadmap: [
-      'Learn HTML and CSS fundamentals',
-      'Practice JavaScript programming',
-      'Learn React and component development',
-      'Build responsive websites using Tailwind CSS',
-      'Learn Git and GitHub'
-    ]
-  },
-
-  'Backend Developer': {
-    skills: [
-      'Python',
-      'Flask',
-      'SQL',
-      'REST API',
-      'Database Management',
-      'Git & GitHub',
-      'Authentication'
-    ],
-    roadmap: [
-      'Learn Python fundamentals',
-      'Learn Flask framework',
-      'Practice SQL and database management',
-      'Build REST APIs',
-      'Learn authentication and security'
-    ]
-  },
-
-  'Data Analyst': {
-    skills: [
-      'Python',
-      'SQL',
-      'Excel',
-      'Power BI',
-      'Statistics',
-      'Data Visualization',
-      'Pandas'
-    ],
-    roadmap: [
-      'Learn Excel and data handling',
-      'Practice SQL queries',
-      'Learn Python and Pandas',
-      'Study basic statistics',
-      'Create dashboards using Power BI'
-    ]
-  },
-
-  'UI/UX Designer': {
-    skills: [
-      'Figma',
-      'Wireframing',
-      'Prototyping',
-      'UI Design',
-      'UX Research',
-      'Typography',
-      'Color Theory'
-    ],
-    roadmap: [
-      'Learn design fundamentals',
-      'Practice wireframing',
-      'Learn Figma',
-      'Create interactive prototypes',
-      'Study UX research methods'
-    ]
-  },
-
-  'Digital Marketer': {
-    skills: [
-      'SEO',
-      'Social Media Marketing',
-      'Content Marketing',
-      'Google Analytics',
-      'Email Marketing',
-      'Copywriting',
-      'Google Ads'
-    ],
-    roadmap: [
-      'Learn digital marketing fundamentals',
-      'Understand SEO',
-      'Practice social media marketing',
-      'Learn Google Analytics',
-      'Create a marketing campaign'
-    ]
-  }
-};
+import API from '../services/api';
 
 function SkillRecommendation() {
-  const [jobRole, setJobRole] = useState('');
   const [currentSkills, setCurrentSkills] = useState('');
   const [result, setResult] = useState(null);
+  const [loading, setLoading] = useState(false);
 
-  const recommendSkills = () => {
-    if (!jobRole) {
-      alert('Please select your desired job role.');
+  const recommendSkills = async () => {
+    if (!currentSkills.trim()) {
+      alert('Please enter your current skills.');
       return;
     }
 
-    const userSkills = currentSkills
-      .split(',')
-      .map(skill => skill.trim().toLowerCase())
-      .filter(skill => skill !== '');
+    setLoading(true);
+    setResult(null);
 
-    const requiredSkills = skillData[jobRole].skills;
+    try {
+      const response = await API.post('/api/career/recommend', {
+        skills: currentSkills.trim(),
+      });
 
-    const matchedSkills = requiredSkills.filter(skill =>
-      userSkills.includes(skill.toLowerCase())
-    );
+      setResult(response.data);
 
-    const missingSkills = requiredSkills.filter(skill =>
-      !userSkills.includes(skill.toLowerCase())
-    );
-
-    const percentage = Math.round(
-      (matchedSkills.length / requiredSkills.length) * 100
-    );
-
-    setResult({
-      matchedSkills,
-      missingSkills,
-      percentage,
-      roadmap: skillData[jobRole].roadmap
-    });
+    } catch (error) {
+      const message = error.response?.data?.detail;
+      alert(message || 'Career recommendation failed. Please try again.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -150,11 +45,11 @@ function SkillRecommendation() {
           </p>
 
           <h1 className="text-3xl font-bold text-gray-800">
-            Skill Recommendation
+            Career Recommendation
           </h1>
 
           <p className="text-gray-500 mt-2">
-            Discover the skills you need to achieve your career goals.
+            Discover suitable career paths based on your existing skills.
           </p>
         </div>
 
@@ -162,30 +57,8 @@ function SkillRecommendation() {
         <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-8">
 
           <h2 className="text-xl font-bold text-gray-800 mb-5">
-            Tell Us About Your Career Goal
+            Analyze Your Skills
           </h2>
-
-          <div className="mb-5">
-            <label className="block text-sm font-semibold text-gray-700 mb-2">
-              Desired Job Role
-            </label>
-
-            <select
-              value={jobRole}
-              onChange={(e) => {
-                setJobRole(e.target.value);
-                setResult(null);
-              }}
-              className="w-full border border-gray-300 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-blue-500"
-            >
-              <option value="">Select your desired job</option>
-              {Object.keys(skillData).map(role => (
-                <option key={role} value={role}>
-                  {role}
-                </option>
-              ))}
-            </select>
-          </div>
 
           <div className="mb-6">
             <label className="block text-sm font-semibold text-gray-700 mb-2">
@@ -193,10 +66,10 @@ function SkillRecommendation() {
             </label>
 
             <textarea
-              rows="4"
+              rows="5"
               value={currentSkills}
               onChange={(e) => setCurrentSkills(e.target.value)}
-              placeholder="Example: HTML, CSS, JavaScript, React"
+              placeholder="Example: Python, Java, JavaScript, React, SQL, Pandas, Machine Learning"
               className="w-full border border-gray-300 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-blue-500 resize-none"
             />
 
@@ -207,9 +80,10 @@ function SkillRecommendation() {
 
           <button
             onClick={recommendSkills}
-            className="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-7 py-3 rounded-xl transition"
+            disabled={loading}
+            className="bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white font-semibold px-7 py-3 rounded-xl transition"
           >
-            Recommend Skills
+            {loading ? 'Analyzing Skills...' : 'Recommend Careers'}
           </button>
         </div>
 
@@ -217,117 +91,154 @@ function SkillRecommendation() {
         {result && (
           <div className="space-y-6">
 
-            {/* Progress */}
+            {/* Detected Skills */}
             <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
 
               <h2 className="text-xl font-bold text-gray-800 mb-4">
-                Your Skill Progress
+                Detected Skills
               </h2>
 
-              <div className="flex justify-between mb-2">
-                <span className="text-gray-500 text-sm">
-                  Skills Matched
-                </span>
-
-                <span className="font-bold text-blue-600">
-                  {result.percentage}%
-                </span>
-              </div>
-
-              <div className="w-full bg-gray-200 rounded-full h-3">
-                <div
-                  className="bg-blue-600 h-3 rounded-full transition-all"
-                  style={{ width: `${result.percentage}%` }}
-                />
-              </div>
-
-              <p className="text-sm text-gray-500 mt-3">
-                You have {result.matchedSkills.length} out of{' '}
-                {skillData[jobRole].skills.length} required skills.
+              <p className="text-sm text-gray-500 mb-4">
+                Total skills detected: {result.total_skills}
               </p>
-            </div>
 
-            {/* Matched Skills */}
-            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
-
-              <h2 className="text-xl font-bold text-gray-800 mb-4">
-                Your Existing Skills
-              </h2>
-
-              {result.matchedSkills.length > 0 ? (
-                <div className="flex flex-wrap gap-3">
-                  {result.matchedSkills.map(skill => (
-                    <span
-                      key={skill}
-                      className="bg-green-50 text-green-700 border border-green-200 px-4 py-2 rounded-full text-sm font-medium"
-                    >
-                      ✓ {skill}
-                    </span>
-                  ))}
-                </div>
-              ) : (
-                <p className="text-gray-500 text-sm">
-                  No matching skills found yet.
-                </p>
-              )}
-            </div>
-
-            {/* Missing Skills */}
-            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
-
-              <h2 className="text-xl font-bold text-gray-800 mb-4">
-                Skills You Need to Learn
-              </h2>
-
-              {result.missingSkills.length > 0 ? (
-                <div className="flex flex-wrap gap-3">
-                  {result.missingSkills.map(skill => (
-                    <span
-                      key={skill}
-                      className="bg-orange-50 text-orange-700 border border-orange-200 px-4 py-2 rounded-full text-sm font-medium"
-                    >
-                      + {skill}
-                    </span>
-                  ))}
-                </div>
-              ) : (
-                <p className="text-green-600 font-medium">
-                  Great! You have all the listed skills.
-                </p>
-              )}
-            </div>
-
-            {/* Learning Roadmap */}
-            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
-
-              <h2 className="text-xl font-bold text-gray-800 mb-5">
-                Your Learning Roadmap
-              </h2>
-
-              <div className="space-y-4">
-                {result.roadmap.map((step, index) => (
-                  <div key={index} className="flex gap-4 items-start">
-
-                    <div className="w-9 h-9 shrink-0 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-bold">
-                      {index + 1}
-                    </div>
-
-                    <div>
-                      <p className="font-medium text-gray-700">
-                        {step}
-                      </p>
-                    </div>
-
-                  </div>
+              <div className="flex flex-wrap gap-3">
+                {result.detected_skills.map((skill, index) => (
+                  <span
+                    key={index}
+                    className="bg-blue-50 text-blue-700 border border-blue-200 px-4 py-2 rounded-full text-sm font-medium"
+                  >
+                    {skill}
+                  </span>
                 ))}
               </div>
             </div>
 
-            <p className="text-xs text-gray-400">
-              Note: These recommendations are currently based on predefined
-              career skill data. AI-powered recommendations will be integrated
-              later.
-            </p>
+            {/* Career Recommendations */}
+            <div>
+              <h2 className="text-2xl font-bold text-gray-800 mb-5">
+                Your Recommended Career Paths
+              </h2>
+
+              <div className="space-y-6">
+
+                {result.recommendations.map((career, index) => (
+                  <div
+                    key={index}
+                    className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6"
+                  >
+
+                    {/* Career Title and Score */}
+                    <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-4">
+
+                      <div>
+                        <p className="text-sm text-blue-600 font-semibold mb-1">
+                          CAREER MATCH #{index + 1}
+                        </p>
+
+                        <h3 className="text-xl font-bold text-gray-800">
+                          {career.career_path}
+                        </h3>
+                      </div>
+
+                      <div className="bg-blue-50 text-blue-700 px-4 py-2 rounded-xl font-bold text-lg">
+                        {Number(career.score).toFixed(2)}%
+                      </div>
+
+                    </div>
+
+                    {/* Progress Bar */}
+                    <div className="w-full bg-gray-200 rounded-full h-3 mb-5">
+                      <div
+                        className="bg-blue-600 h-3 rounded-full transition-all"
+                        style={{
+                          width: `${Math.min(100, Math.max(0, career.score))}%`
+                        }}
+                      />
+                    </div>
+
+                    {/* Description */}
+                    <p className="text-gray-600 text-sm leading-relaxed mb-6">
+                      {career.description}
+                    </p>
+
+                    {/* Matched Skills */}
+                    <div className="mb-5">
+
+                      <h4 className="font-bold text-gray-800 mb-3">
+                        Your Matched Skills
+                      </h4>
+
+                      {career.matched_skills.length > 0 ? (
+                        <div className="flex flex-wrap gap-2">
+                          {career.matched_skills.map((skill, i) => (
+                            <span
+                              key={i}
+                              className="bg-green-50 text-green-700 border border-green-200 px-3 py-2 rounded-full text-sm"
+                            >
+                              ✓ {skill}
+                            </span>
+                          ))}
+                        </div>
+                      ) : (
+                        <p className="text-sm text-gray-500">
+                          No matching skills found.
+                        </p>
+                      )}
+
+                    </div>
+
+                    {/* Missing Skills */}
+                    <div className="mb-5">
+
+                      <h4 className="font-bold text-gray-800 mb-3">
+                        Skills You Need to Learn
+                      </h4>
+
+                      {career.missing_skills.length > 0 ? (
+                        <div className="flex flex-wrap gap-2">
+                          {career.missing_skills.map((skill, i) => (
+                            <span
+                              key={i}
+                              className="bg-orange-50 text-orange-700 border border-orange-200 px-3 py-2 rounded-full text-sm"
+                            >
+                              + {skill}
+                            </span>
+                          ))}
+                        </div>
+                      ) : (
+                        <p className="text-green-600 text-sm font-medium">
+                          You already have all the listed skills!
+                        </p>
+                      )}
+
+                    </div>
+
+                    {/* Recommended Tools */}
+                    <div>
+
+                      <h4 className="font-bold text-gray-800 mb-3">
+                        Recommended Tools to Learn
+                      </h4>
+
+                      <div className="flex flex-wrap gap-2">
+                        {career.recommended_tools.map((tool, i) => (
+                          <span
+                            key={i}
+                            className="bg-purple-50 text-purple-700 border border-purple-200 px-3 py-2 rounded-full text-sm"
+                          >
+                            {tool}
+                          </span>
+                        ))}
+                      </div>
+
+                    </div>
+
+                  </div>
+                ))}
+
+              </div>
+            </div>
 
           </div>
         )}

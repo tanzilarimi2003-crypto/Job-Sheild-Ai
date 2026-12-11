@@ -1,78 +1,52 @@
 import { useState } from 'react';
 import Sidebar from '../components/Sidebar';
+import API from '../services/api';
 
 function JobCVMatcher() {
   const [cvSkills, setCvSkills] = useState('');
   const [jobDescription, setJobDescription] = useState('');
   const [result, setResult] = useState(null);
+  const [loading, setLoading] = useState(false);
 
-  const matchCV = () => {
+  const matchCV = async () => {
     if (!cvSkills.trim() || !jobDescription.trim()) {
       alert('Please enter both your CV skills and Job Description.');
       return;
     }
 
-    const skills = cvSkills
-      .split(',')
-      .map(skill => skill.trim().toLowerCase())
-      .filter(skill => skill !== '');
+    if (cvSkills.trim().length < 20 || jobDescription.trim().length < 20) {
+      alert('Both fields must contain at least 20 characters.');
+      return;
+    }
 
-    const jobText = jobDescription.toLowerCase();
+    setLoading(true);
+    setResult(null);
 
-    const matchedSkills = skills.filter(skill =>
-      jobText.includes(skill)
-    );
+    try {
+      const response = await API.post('/api/job-matching/predict', {
+        resume: cvSkills.trim(),
+        job_description: jobDescription.trim(),
+      });
 
-    const missingSkills = [
-      'html',
-      'css',
-      'javascript',
-      'react',
-      'python',
-      'flask',
-      'sql',
-      'git',
-      'tailwind css',
-      'communication',
-      'problem solving'
-    ].filter(skill =>
-      jobText.includes(skill) &&
-      !skills.includes(skill)
-    );
+      const data = response.data;
 
-    const totalRequiredSkills =
-      matchedSkills.length + missingSkills.length;
+      setResult({
+        percentage: data.final_score,
+        semanticScore: data.semantic_score,
+        skillCoverage: data.skill_coverage,
+        recommendation: data.recommendation,
+        matchedSkills: data.matched_skills,
+        missingSkills: data.missing_skills,
+        resumeSkillsCount: data.resume_skills_count,
+        requiredSkillsCount: data.required_skills_count,
+      });
 
-    const percentage = totalRequiredSkills > 0
-      ? Math.round(
-          (matchedSkills.length / totalRequiredSkills) * 100
-        )
-      : 0;
-
-    setResult({
-      matchedSkills,
-      missingSkills,
-      percentage
-    });
-
-    // Save CV matching result to History
-    const savedHistory =
-      JSON.parse(localStorage.getItem('analysisHistory')) || [];
-
-    const newHistory = {
-      id: Date.now(),
-      type: 'CV Matching',
-      title: 'CV and Job Description Matching',
-      date: new Date().toLocaleString(),
-      result: `${percentage}% Match`
-    };
-
-    savedHistory.unshift(newHistory);
-
-    localStorage.setItem(
-      'analysisHistory',
-      JSON.stringify(savedHistory)
-    );
+    } catch (error) {
+      const message = error.response?.data?.detail;
+      alert(message || 'CV matching failed. Please try again.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   const resetForm = () => {
@@ -122,7 +96,7 @@ function JobCVMatcher() {
             />
 
             <p className="text-xs text-gray-400 mt-2">
-              Enter your CV skills separated by commas.
+              Enter your CV skills separated by commas (at least 20 characters).
             </p>
 
           </div>
@@ -143,7 +117,7 @@ function JobCVMatcher() {
             />
 
             <p className="text-xs text-gray-400 mt-2">
-              Paste the job requirements and responsibilities.
+              Paste the job requirements and responsibilities (at least 20 characters).
             </p>
 
           </div>
@@ -155,13 +129,15 @@ function JobCVMatcher() {
 
           <button
             onClick={matchCV}
-            className="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-7 py-3 rounded-xl transition"
+            disabled={loading}
+            className="bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white font-semibold px-7 py-3 rounded-xl transition"
           >
-            Analyze CV Match
+            {loading ? 'Analyzing CV...' : 'Analyze CV Match'}
           </button>
 
           <button
             onClick={resetForm}
+            disabled={loading}
             className="bg-gray-200 hover:bg-gray-300 text-gray-700 font-semibold px-7 py-3 rounded-xl transition"
           >
             Reset
@@ -177,35 +153,53 @@ function JobCVMatcher() {
             <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
 
               <h2 className="text-xl font-bold text-gray-800 mb-5">
-                CV Match Result
+                AI-Powered CV Match Result
               </h2>
 
               <div className="flex items-center gap-6 flex-wrap">
 
                 <div className="w-28 h-28 rounded-full border-8 border-blue-100 flex items-center justify-center">
                   <span className="text-2xl font-bold text-blue-600">
-                    {result.percentage}%
+                    {result.percentage.toFixed(2)}%
                   </span>
                 </div>
 
                 <div>
                   <h3 className="text-lg font-bold text-gray-800">
-                    {result.percentage >= 70
-                      ? 'Strong Match'
-                      : result.percentage >= 40
-                      ? 'Moderate Match'
-                      : 'Low Match'}
+                    {result.recommendation}
                   </h3>
 
                   <p className="text-gray-500 text-sm mt-2">
-                    Your CV matches {result.matchedSkills.length} of{' '}
-                    {result.matchedSkills.length +
-                      result.missingSkills.length}{' '}
-                    identified job skills.
+                    Your CV contains {result.resumeSkillsCount} detected skills.
+                    The job requires {result.requiredSkillsCount} identified skills.
                   </p>
                 </div>
 
               </div>
+
+              {/* Score Breakdown */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mt-7">
+
+                <div className="bg-blue-50 rounded-xl p-5">
+                  <p className="text-sm text-blue-700 font-medium">
+                    Semantic Similarity
+                  </p>
+                  <h3 className="text-2xl font-bold text-blue-800 mt-2">
+                    {result.semanticScore.toFixed(2)}%
+                  </h3>
+                </div>
+
+                <div className="bg-green-50 rounded-xl p-5">
+                  <p className="text-sm text-green-700 font-medium">
+                    Skill Coverage
+                  </p>
+                  <h3 className="text-2xl font-bold text-green-800 mt-2">
+                    {result.skillCoverage.toFixed(2)}%
+                  </h3>
+                </div>
+
+              </div>
+
             </div>
 
             {/* Matched Skills */}
@@ -254,7 +248,7 @@ function JobCVMatcher() {
                 </div>
               ) : (
                 <p className="text-green-600 font-medium">
-                  No missing skills found from the supported skill list.
+                  No missing skills detected.
                 </p>
               )}
 
@@ -270,25 +264,14 @@ function JobCVMatcher() {
               <ul className="list-disc pl-5 text-sm text-blue-900 space-y-2">
                 {result.missingSkills.length > 0 ? (
                   <>
-                    <li>
-                      Learn the missing skills required for this job.
-                    </li>
-                    <li>
-                      Add relevant projects to demonstrate your skills.
-                    </li>
-                    <li>
-                      Update your CV with relevant experience.
-                    </li>
+                    <li>Focus on learning the missing skills required for this job.</li>
+                    <li>Add relevant projects to demonstrate your technical abilities.</li>
+                    <li>Update your CV with relevant experience and achievements.</li>
                   </>
                 ) : (
                   <>
-                    <li>
-                      Your listed skills cover the skills identified
-                      by this demo.
-                    </li>
-                    <li>
-                      Highlight relevant projects and experience.
-                    </li>
+                    <li>Your CV covers all skills identified by the matching model.</li>
+                    <li>Highlight relevant projects and professional experience.</li>
                   </>
                 )}
               </ul>
@@ -296,9 +279,8 @@ function JobCVMatcher() {
             </div>
 
             <p className="text-xs text-gray-400">
-              Note: This is a basic keyword-based demo. The actual
-              AI-powered CV matching model will be integrated later.
-              Matching percentage is not a hiring probability.
+              Note: Matching score is generated using semantic similarity
+              and skill coverage. It is not a hiring probability.
             </p>
 
           </div>

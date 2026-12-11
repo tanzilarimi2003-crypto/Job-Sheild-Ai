@@ -1,20 +1,102 @@
-
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import Sidebar from '../components/Sidebar';
+import API from '../services/api';
 
 function MyCV() {
   const [cvList, setCvList] = useState([]);
   const [search, setSearch] = useState('');
   const [selectedCV, setSelectedCV] = useState(null);
+  const [uploadedCVs, setUploadedCVs] = useState([]);
+  const [uploading, setUploading] = useState(false);
+  const [analyzingCV, setAnalyzingCV] = useState(null);
+  const [analysisResult, setAnalysisResult] = useState(null);
 
   useEffect(() => {
     loadCVs();
+    loadUploadedCVs();
   }, []);
 
   const loadCVs = () => {
     const savedCVs = JSON.parse(localStorage.getItem('myCVs')) || [];
     setCvList(savedCVs);
+  };
+
+  const loadUploadedCVs = async () => {
+    try {
+      const response = await API.get('/api/cv/my-cvs');
+      setUploadedCVs(response.data);
+    } catch (error) {
+      alert(
+        error.response?.data?.detail ||
+        'Could not load uploaded CVs.'
+      );
+    }
+  };
+
+  const uploadCV = async (e) => {
+    const file = e.target.files[0];
+
+    if (!file) return;
+
+    const allowedExtensions = ['.pdf', '.docx'];
+    const extension = file.name.substring(file.name.lastIndexOf('.')).toLowerCase();
+
+    if (!allowedExtensions.includes(extension)) {
+      alert('Only PDF and DOCX files are allowed.');
+      e.target.value = '';
+      return;
+    }
+
+    if (file.size > 10 * 1024 * 1024) {
+      alert('File size cannot exceed 10 MB.');
+      e.target.value = '';
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append('file', file);
+
+    setUploading(true);
+
+    try {
+      await API.post('/api/cv/upload', formData);
+
+      alert('CV uploaded successfully!');
+
+      await loadUploadedCVs();
+
+    } catch (error) {
+      alert(
+        error.response?.data?.detail ||
+        'CV upload failed. Please try again.'
+      );
+    } finally {
+      setUploading(false);
+      e.target.value = '';
+    }
+  };
+
+  const analyzeCV = async (cvId) => {
+    setAnalyzingCV(cvId);
+    setAnalysisResult(null);
+
+    try {
+      const response = await API.post(
+        `/api/cv-analysis/${cvId}/analyze`
+      );
+
+      setAnalysisResult(response.data);
+
+    } catch (error) {
+      alert(
+        error.response?.data?.detail ||
+        'CV analysis failed. Please try again.'
+      );
+
+    } finally {
+      setAnalyzingCV(null);
+    }
   };
 
   const deleteCV = (id) => {
@@ -164,18 +246,165 @@ function MyCV() {
           <div className="bg-white border border-gray-100 rounded-2xl p-6 shadow-sm">
             <p className="text-sm text-gray-500">Total CVs</p>
             <h2 className="text-3xl font-bold text-blue-700 mt-2">
-              {cvList.length}
+              {cvList.length + uploadedCVs.length}
             </h2>
           </div>
 
           <div className="bg-white border border-gray-100 rounded-2xl p-6 shadow-sm">
             <p className="text-sm text-gray-500">Available CVs</p>
             <h2 className="text-3xl font-bold text-green-600 mt-2">
-              {cvList.length}
+              {cvList.length + uploadedCVs.length}
             </h2>
           </div>
 
         </div>
+
+        {/* Uploaded CVs Section */}
+        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-8">
+
+          <div className="flex justify-between items-center mb-5">
+            <div>
+              <h2 className="text-xl font-bold text-gray-800">
+                Uploaded CVs
+              </h2>
+              <p className="text-sm text-gray-500 mt-1">
+                Upload your PDF or DOCX CV for AI analysis.
+              </p>
+            </div>
+
+            <label className="bg-orange-500 hover:bg-orange-600 text-white px-5 py-3 rounded-xl cursor-pointer font-medium">
+              {uploading ? 'Uploading...' : 'Upload CV'}
+
+              <input
+                type="file"
+                accept=".pdf,.docx"
+                onChange={uploadCV}
+                disabled={uploading}
+                className="hidden"
+              />
+            </label>
+          </div>
+
+          {uploadedCVs.length === 0 ? (
+            <p className="text-gray-500 text-sm">
+              No uploaded CVs yet.
+            </p>
+          ) : (
+            <div className="space-y-3">
+              {uploadedCVs.map((cv) => (
+                <div
+                  key={cv.id}
+                  className="flex justify-between items-center border rounded-xl p-4"
+                >
+                  <div>
+                    <p className="font-semibold text-gray-800">
+                      {cv.file_name}
+                    </p>
+                    <p className="text-xs text-gray-500 mt-1">
+                      Uploaded CV
+                    </p>
+                  </div>
+
+                  <button
+                    onClick={() => analyzeCV(cv.id)}
+                    disabled={analyzingCV === cv.id}
+                    className="bg-orange-500 hover:bg-orange-600 disabled:opacity-50 text-white px-4 py-2 rounded-lg"
+                  >
+                    {analyzingCV === cv.id ? 'Analyzing...' : 'Analyze CV'}
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+
+        </div>
+
+        {/* CV Analysis Result */}
+        {analysisResult && (
+          <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-8">
+
+            <h2 className="text-xl font-bold text-gray-800 mb-2">
+              AI CV Analysis
+            </h2>
+
+            <p className="text-sm text-gray-500 mb-6">
+              Analysis of {analysisResult.file_name}
+            </p>
+
+            <div className="grid grid-cols-2 gap-4 mb-6">
+              <div className="bg-orange-50 p-4 rounded-xl">
+                <p className="text-sm text-gray-500">Total Skills</p>
+                <h3 className="text-2xl font-bold text-orange-600">
+                  {analysisResult.total_skills}
+                </h3>
+              </div>
+
+              <div className="bg-blue-50 p-4 rounded-xl">
+                <p className="text-sm text-gray-500">Education Entries</p>
+                <h3 className="text-2xl font-bold text-blue-600">
+                  {analysisResult.education?.length || 0}
+                </h3>
+              </div>
+            </div>
+
+            <div className="space-y-6">
+
+              <div>
+                <h3 className="font-bold text-gray-800 mb-2">Detected Skills</h3>
+                <div className="flex flex-wrap gap-2">
+                  {analysisResult.skills?.map((skill, index) => (
+                    <span
+                      key={index}
+                      className="bg-orange-100 text-orange-700 px-3 py-1 rounded-full text-sm"
+                    >
+                      {skill}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <h3 className="font-bold text-gray-800 mb-2">Education</h3>
+                {analysisResult.education?.length ? (
+                  analysisResult.education.map((item, index) => (
+                    <p key={index} className="text-gray-600 text-sm mb-2">
+                      - {item}
+                    </p>
+                  ))
+                ) : (
+                  <p className="text-gray-500 text-sm">No education information detected.</p>
+                )}
+              </div>
+
+              <div>
+                <h3 className="font-bold text-gray-800 mb-2">Experience</h3>
+                {analysisResult.experience?.length ? (
+                  analysisResult.experience.map((item, index) => (
+                    <p key={index} className="text-gray-600 text-sm mb-2">
+                      - {item}
+                    </p>
+                  ))
+                ) : (
+                  <p className="text-gray-500 text-sm">No experience information detected.</p>
+                )}
+              </div>
+
+              <div>
+                <h3 className="font-bold text-gray-800 mb-2">Suggestions</h3>
+                {analysisResult.suggestions?.length ? (
+                  analysisResult.suggestions.map((item, index) => (
+                    <p key={index} className="text-gray-600 text-sm mb-2">
+                      - {item}
+                    </p>
+                  ))
+                ) : (
+                  <p className="text-gray-500 text-sm">No suggestions available.</p>
+                )}
+              </div>
+
+            </div>
+          </div>
+        )}
 
         {/* Search */}
         <div className="bg-white border border-gray-100 rounded-2xl p-5 mb-6 shadow-sm">
