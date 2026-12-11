@@ -11,9 +11,7 @@ venv/
 .venv/
 env/
 
-# ML Models
-*.pkl
-*.joblib
+
 
 # Jupyter
 .ipynb_checkpoints/
