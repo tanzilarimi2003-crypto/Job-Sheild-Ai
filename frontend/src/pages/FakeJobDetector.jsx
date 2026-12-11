@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import Sidebar from '../components/Sidebar';
+import API from '../services/api';
 
 function FakeJobDetector() {
   const [jobTitle, setJobTitle] = useState('');
@@ -8,70 +9,46 @@ function FakeJobDetector() {
   const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(false);
 
-  const analyzeJob = () => {
+  const analyzeJob = async () => {
     if (!jobTitle.trim() || !companyName.trim() || !jobDescription.trim()) {
       alert('Please fill in all fields before analyzing.');
       return;
     }
 
+    const jobText = `
+Job Title: ${jobTitle.trim()}
+
+Company Name: ${companyName.trim()}
+
+Job Description:
+${jobDescription.trim()}
+    `;
+
     setLoading(true);
     setResult(null);
 
-    // Temporary demo analysis
-    setTimeout(() => {
-      const suspiciousWords = [
-        'pay registration fee',
-        'no experience required',
-        'guaranteed income',
-        'pay money',
-        'send money',
-        'urgent hiring',
-        'processing fee',
-        'whatsapp only'
-      ];
-
-      const text = (jobTitle + ' ' + companyName + ' ' + jobDescription).toLowerCase();
-
-      const foundWords = suspiciousWords.filter((word) =>
-        text.includes(word)
-      );
-
-      const score = Math.min(foundWords.length * 20 + 10, 95);
-      const status = score >= 50 ? 'High Risk' : 'Low Risk';
-
-      setResult({
-        score,
-        status,
-        reasons:
-          foundWords.length > 0
-            ? foundWords.map((word) => `Suspicious phrase detected: "${word}"`)
-            : [
-                'No predefined suspicious phrases were detected.',
-                'This does not guarantee that the job is legitimate.'
-              ]
+    try {
+      const response = await API.post('/api/fake-job/predict', {
+        job_text: jobText,
       });
 
-      // Save analysis to History
-      const savedHistory =
-        JSON.parse(localStorage.getItem('analysisHistory')) || [];
+      const data = response.data;
 
-      const newHistory = {
-        id: Date.now(),
-        type: 'Fake Job Detection',
-        title: jobTitle || companyName || 'Job Analysis',
-        date: new Date().toLocaleString(),
-        result: `${status} - ${score}% Risk`
-      };
+      setResult({
+        prediction: data.prediction,
+        decisionScore: data.decision_score,
+        isFraudulent: data.is_fraudulent,
+        message: data.message,
+        status: data.is_fraudulent ? 'Potentially Fake' : 'Likely Legitimate',
+      });
 
-      savedHistory.unshift(newHistory);
+    } catch (error) {
+      const message = error.response?.data?.detail;
 
-      localStorage.setItem(
-        'analysisHistory',
-        JSON.stringify(savedHistory)
-      );
-
+      alert(message || 'Failed to analyze job. Please try again.');
+    } finally {
       setLoading(false);
-    }, 1200);
+    }
   };
 
   const resetForm = () => {
@@ -279,10 +256,9 @@ function FakeJobDetector() {
           <div className="mt-8 bg-white rounded-2xl border border-gray-100 shadow-sm p-6 md:p-8">
 
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-7">
-
               <div>
                 <p className="text-sm text-blue-600 font-semibold">
-                  ANALYSIS REPORT
+                  AI ANALYSIS REPORT
                 </p>
 
                 <h2 className="text-2xl font-bold text-gray-800 mt-1">
@@ -291,76 +267,54 @@ function FakeJobDetector() {
               </div>
 
               <span className={`w-fit px-4 py-2 rounded-full text-sm font-bold ${
-                result.score >= 50
+                result.isFraudulent
                   ? 'bg-red-100 text-red-700'
                   : 'bg-green-100 text-green-700'
               }`}>
                 {result.status}
               </span>
-
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-7">
 
-              {/* Risk Score */}
               <div className="bg-gray-50 rounded-2xl p-6">
-
                 <p className="text-sm text-gray-500 font-medium">
-                  Demo Risk Indicator
+                  AI Model Prediction
                 </p>
 
-                <div className="flex items-end gap-2 mt-3">
-                  <h3 className={`text-5xl font-extrabold ${
-                    result.score >= 50 ? 'text-red-600' : 'text-green-600'
-                  }`}>
-                    {result.score}%
-                  </h3>
-
-                  <span className="text-sm text-gray-400 mb-2">
-                    risk indicator
-                  </span>
-                </div>
-
-                <div className="w-full h-3 bg-gray-200 rounded-full mt-5 overflow-hidden">
-                  <div
-                    className={`h-full rounded-full transition-all duration-500 ${
-                      result.score >= 50 ? 'bg-red-500' : 'bg-green-500'
-                    }`}
-                    style={{ width: `${result.score}%` }}
-                  />
-                </div>
-
-                <p className="text-xs text-gray-500 mt-3">
-                  This is a temporary keyword-based demo score, not an ML prediction.
-                </p>
-
-              </div>
-
-              {/* Findings */}
-              <div>
-                <h3 className="font-bold text-gray-800 mb-4">
-                  Detected Warning Signs
+                <h3 className={`text-3xl font-extrabold mt-3 ${
+                  result.isFraudulent ? 'text-red-600' : 'text-green-600'
+                }`}>
+                  {result.prediction}
                 </h3>
 
-                <div className="space-y-3">
-                  {result.reasons.map((reason, index) => (
-                    <div key={index} className="flex gap-3 items-start">
-                      <span className="text-red-500">●</span>
-                      <p className="text-sm text-gray-600 leading-6">
-                        {reason}
-                      </p>
-                    </div>
-                  ))}
-                </div>
+                <p className="text-sm text-gray-600 mt-4 leading-6">
+                  {result.message}
+                </p>
+              </div>
+
+              <div>
+                <h3 className="font-bold text-gray-800 mb-4">
+                  Model Decision Score
+                </h3>
+
+                <p className="text-2xl font-bold text-blue-600">
+                  {result.decisionScore.toFixed(4)}
+                </p>
+
+                <p className="text-xs text-gray-500 mt-3 leading-5">
+                  This is the LinearSVC model's decision score, not a probability
+                  or percentage of fraud risk.
+                </p>
               </div>
 
             </div>
 
             <div className="mt-7 bg-yellow-50 border border-yellow-100 rounded-xl p-4">
               <p className="text-sm text-yellow-800">
-                <strong>Important:</strong> This demo checks predefined keywords
-                only. A low score does not prove a job is legitimate, and a high
-                score does not prove it is fake. Always verify the employer.
+                <strong>Important:</strong> AI predictions are not a guarantee.
+                Always independently verify the employer and job posting before
+                sharing personal information or making payments.
               </p>
             </div>
 

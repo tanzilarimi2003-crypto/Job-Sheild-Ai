@@ -1,6 +1,9 @@
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 
 function Sidebar() {
+  const { logout } = useAuth();
+  const navigate = useNavigate();
   const location = useLocation();
 
   const menuItems = [
@@ -15,10 +18,8 @@ function Sidebar() {
   ];
 
   function handleLogout() {
-    localStorage.removeItem('loggedInUser');
-    sessionStorage.removeItem('loggedInUser');
-
-    window.location.href = '/login';
+    logout();
+    navigate('/login');
   }
 
   return (

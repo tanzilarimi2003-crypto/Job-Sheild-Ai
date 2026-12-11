@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 
 function Login() {
+  const { login } = useAuth();
   const navigate = useNavigate();
 
   const [showPassword, setShowPassword] = useState(false);
@@ -23,74 +25,19 @@ function Login() {
       return;
     }
 
-    const normalizedEmail = email.trim().toLowerCase();
-
-    const users =
-      JSON.parse(localStorage.getItem('jobshieldUsers')) || [];
-
-    const existingUser = users.find(
-      (user) => user.email === normalizedEmail
-    );
-
-    if (!existingUser) {
-      setError('No account found with this email.');
-      return;
-    }
-
     try {
-      const salt = new Uint8Array(
-        existingUser.salt.match(/.{2}/g).map((byte) => parseInt(byte, 16))
-      );
-
-      const encoder = new TextEncoder();
-
-      const passwordKey = await crypto.subtle.importKey(
-        'raw',
-        encoder.encode(password),
-        'PBKDF2',
-        false,
-        ['deriveBits']
-      );
-
-      const hashBuffer = await crypto.subtle.deriveBits(
-        {
-          name: 'PBKDF2',
-          salt: salt,
-          iterations: 310000,
-          hash: 'SHA-256',
-        },
-        passwordKey,
-        256
-      );
-
-      const enteredHash = Array.from(new Uint8Array(hashBuffer))
-        .map((byte) => byte.toString(16).padStart(2, '0'))
-        .join('');
-
-      if (enteredHash !== existingUser.passwordHash) {
-        setError('Incorrect password. Please try again.');
-        return;
-      }
-
-      const loggedInUser = {
-        fullName: existingUser.fullName,
-        email: existingUser.email,
-      };
-
-      if (remember) {
-        localStorage.setItem('loggedInUser', JSON.stringify(loggedInUser));
-        sessionStorage.removeItem('loggedInUser');
-      } else {
-        sessionStorage.setItem('loggedInUser', JSON.stringify(loggedInUser));
-        localStorage.removeItem('loggedInUser');
-      }
+      await login(email.trim().toLowerCase(), password, remember);
 
       setError('');
       alert('Login successful! Welcome to JobShield AI.');
 
       navigate('/dashboard');
     } catch (error) {
-      setError('Something went wrong. Please try again.');
+      const message = error.response?.data?.detail;
+
+      setError(
+        message || 'Something went wrong. Please try again.'
+      );
     }
   }
 

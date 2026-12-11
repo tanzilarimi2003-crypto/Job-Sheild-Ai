@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 
 function Register() {
+  const { register } = useAuth();
   const navigate = useNavigate();
 
   const [showPassword, setShowPassword] = useState(false);
@@ -49,67 +51,19 @@ function Register() {
 
     const normalizedEmail = email.trim().toLowerCase();
 
-    const users =
-      JSON.parse(localStorage.getItem('jobshieldUsers')) || [];
-
-    const existingUser = users.find(
-      (user) => user.email === normalizedEmail
-    );
-
-    if (existingUser) {
-      setError('An account with this email already exists.');
-      return;
-    }
-
     try {
-      const salt = crypto.getRandomValues(new Uint8Array(16));
-
-      const encoder = new TextEncoder();
-      const passwordKey = await crypto.subtle.importKey(
-        'raw',
-        encoder.encode(password),
-        'PBKDF2',
-        false,
-        ['deriveBits']
-      );
-
-      const hashBuffer = await crypto.subtle.deriveBits(
-        {
-          name: 'PBKDF2',
-          salt: salt,
-          iterations: 310000,
-          hash: 'SHA-256',
-        },
-        passwordKey,
-        256
-      );
-
-      const passwordHash = Array.from(new Uint8Array(hashBuffer))
-        .map((byte) => byte.toString(16).padStart(2, '0'))
-        .join('');
-
-      const saltString = Array.from(salt)
-        .map((byte) => byte.toString(16).padStart(2, '0'))
-        .join('');
-
-      const newUser = {
-        fullName: fullName.trim(),
-        email: normalizedEmail,
-        passwordHash: passwordHash,
-        salt: saltString,
-        createdAt: new Date().toISOString(),
-      };
-
-      users.push(newUser);
-
-      localStorage.setItem('jobshieldUsers', JSON.stringify(users));
+      await register(fullName.trim(), normalizedEmail, password);
 
       setError('');
       alert('Registration successful! Please login.');
 
       navigate('/login');
     } catch (error) {
-      setError('Registration failed. Please try again.');
+      const message = error.response?.data?.detail;
+
+      setError(
+        message || 'Registration failed. Please try again.'
+      );
     }
   }
 
