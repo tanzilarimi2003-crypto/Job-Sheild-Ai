@@ -1,7 +1,6 @@
 from pathlib import Path
 import re
 
-from sentence_transformers import SentenceTransformer
 from sklearn.metrics.pairwise import cosine_similarity
 
 
@@ -43,6 +42,8 @@ def get_model():
     global _model
 
     if _model is None:
+        from sentence_transformers import SentenceTransformer
+
         _model = SentenceTransformer(str(MODEL_PATH))
 
     return _model
